@@ -1,0 +1,52 @@
+{
+ "type": "music",
+ "prompt": "intense dark fantasy chiptune boss battle, driving square-wave lead, fast arpeggio bass, heavy noise drums, ominous and epic, 8-bit",
+ "prompt_sent": "chiptune, 8-bit, retro video game music, NES-style square and triangle waves, noise drums, instrumental, steady tempo, intense dark fantasy chiptune boss battle, driving square-wave lead, fast arpeggio bass, heavy noise drums, ominous and epic, 8-bit",
+ "negative": "",
+ "loop": {
+  "loop_start": 0,
+  "loop_length": 1128960,
+  "rate": 44100,
+  "bars": 16,
+  "bpm": 150,
+  "beats_per_bar": 4,
+  "seconds": 25.6,
+  "crossfade_s": 0.35,
+  "taken_from_s": 1.6
+ },
+ "seam_jump": 0.0,
+ "model": "ace_step_1.5_turbo_aio",
+ "model_name": "ACE-Step 1.5 turbo (all in one)",
+ "licence": "ACE-Step 1.5: MIT (model card), repack Apache-2.0; commercial output allowed",
+ "commercial_ok": true,
+ "weights_sha256": "67b0f43aa5c51c840bd0228e6a935d8ff416ec87e5df2fc0637da17a561252bc",
+ "tags": [
+  "pixelfox",
+  "music"
+ ],
+ "project": "pixelfox",
+ "name": "vn_music_boss",
+ "seed": 7102,
+ "settings": {
+  "model": "ace-step-1.5-turbo",
+  "steps": 8,
+  "cfg": 1.0,
+  "shift": 3.0,
+  "bpm": 150,
+  "seconds": 29.8,
+  "keyscale": "E minor",
+  "tags": "chiptune, 8-bit, retro video game music, NES-style square and triangle waves, noise drums, instrumental, steady tempo, intense dark fantasy chiptune boss battle, driving square-wave lead, fast arpeggio bass, heavy noise drums, ominous and epic, 8-bit"
+ },
+ "flags": [],
+ "renders": [
+  "vn_music_boss_7102_render.flac"
+ ],
+ "timings": {
+  "comfy_s": 4.79,
+  "total_s": 5.38
+ },
+ "job": 797,
+ "generator": "pixel-music",
+ "file": "vn_music_boss_7102.ogg",
+ "sha256": "44070cd00114655aded790f7cb17371c73a08e5c027110124f49e35221fb4c4c"
+}

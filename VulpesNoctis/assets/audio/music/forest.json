@@ -1,0 +1,52 @@
+{
+ "type": "music",
+ "prompt": "dark fantasy chiptune, slow mysterious night forest exploration, soft arpeggios, low pulse bass, gentle noise percussion, melancholic and calm, 8-bit",
+ "prompt_sent": "chiptune, 8-bit, retro video game music, NES-style square and triangle waves, noise drums, instrumental, steady tempo, dark fantasy chiptune, slow mysterious night forest exploration, soft arpeggios, low pulse bass, gentle noise percussion, melancholic and calm, 8-bit",
+ "negative": "",
+ "loop": {
+  "loop_start": 0,
+  "loop_length": 2016000,
+  "rate": 44100,
+  "bars": 16,
+  "bpm": 84,
+  "beats_per_bar": 4,
+  "seconds": 45.714,
+  "crossfade_s": 0.35,
+  "taken_from_s": 2.857
+ },
+ "seam_jump": 0.0,
+ "model": "ace_step_1.5_turbo_aio",
+ "model_name": "ACE-Step 1.5 turbo (all in one)",
+ "licence": "ACE-Step 1.5: MIT (model card), repack Apache-2.0; commercial output allowed",
+ "commercial_ok": true,
+ "weights_sha256": "67b0f43aa5c51c840bd0228e6a935d8ff416ec87e5df2fc0637da17a561252bc",
+ "tags": [
+  "pixelfox",
+  "music"
+ ],
+ "project": "pixelfox",
+ "name": "vn_music_forest",
+ "seed": 7101,
+ "settings": {
+  "model": "ace-step-1.5-turbo",
+  "steps": 8,
+  "cfg": 1.0,
+  "shift": 3.0,
+  "bpm": 84,
+  "seconds": 52.43,
+  "keyscale": "D minor",
+  "tags": "chiptune, 8-bit, retro video game music, NES-style square and triangle waves, noise drums, instrumental, steady tempo, dark fantasy chiptune, slow mysterious night forest exploration, soft arpeggios, low pulse bass, gentle noise percussion, melancholic and calm, 8-bit"
+ },
+ "flags": [],
+ "renders": [
+  "vn_music_forest_7101_render.flac"
+ ],
+ "timings": {
+  "comfy_s": 161.19,
+  "total_s": 162.07
+ },
+ "job": 796,
+ "generator": "pixel-music",
+ "file": "vn_music_forest_7101.ogg",
+ "sha256": "534d9da421ee475dd8b90ce252422572128cef71b16a98d778ada8de0de06262"
+}

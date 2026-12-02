@@ -1,0 +1,111 @@
+{
+  "speakers": {
+    "elder":    { "name": "Elder Vixen",     "portrait": "art/portraits/elder",    "color": "8fb8d8" },
+    "hero":     { "name": "Noctis",          "portrait": "art/portraits/hero",     "color": "e06a2a" },
+    "merchant": { "name": "Barrow",          "portrait": "art/portraits/merchant", "color": "e0b07a" },
+    "ashborn":  { "name": "Ashborn",         "portrait": "art/portraits/ashborn",  "color": "e06a2a" },
+    "narrator": { "name": "",                "portrait": "",                       "color": "a8a2b8" }
+  },
+
+  "entries": {
+    "elder": [
+      { "if": "boss",                         "node": "ending_1" },
+      { "if": "!met_elder",                   "node": "intro_1" },
+      { "if": "shards>=3",                    "node": "seal_1" },
+      { "if": "quest:CullGloomkin:ready",     "node": "cull_done" },
+      { "if": "quest:SilenceSpores:ready",    "node": "spores_done" },
+      { "if": "shard_new",                    "node": "shard_react" },
+      { "node": "elder_hub" }
+    ],
+    "merchant": [
+      { "if": "!met_merchant", "node": "merchant_intro" },
+      { "node": "merchant_hub" }
+    ],
+    "arena": [
+      { "if": "!arena_taunt", "node": "ashborn_1" }
+    ]
+  },
+
+  "nodes": {
+    "intro_1":  { "speaker": "elder", "text": "Ah... so the moonlight still remembers your name. Wake slowly, little one. You are at the Moon Shrine, or what is left of it.", "next": "intro_2" },
+    "intro_2":  { "speaker": "hero",  "text": "My head... The last thing I remember is fire. The sky was burning.", "next": "intro_3" },
+    "intro_3":  { "speaker": "elder", "text": "Ashborn. A spirit of cinder that slept chained beneath the marsh for a thousand winters. Three nights ago the chains broke.", "next": "intro_4" },
+    "intro_4":  { "speaker": "elder", "text": "He climbed to this shrine and shattered the Moon Stone. Its three shards fell into the wood, and without their light the Noctis Wood is rotting. The dead walk. The mushrooms whisper.",
+      "choices": [
+        { "text": "Who are you?",              "next": "intro_who" },
+        { "text": "Why did you wake me?",      "next": "intro_why" },
+        { "text": "Where are the shards?",     "next": "intro_where" }
+      ] },
+    "intro_who":   { "speaker": "elder", "text": "I was this shrine's keeper when foxes still sang to the moon. Now I am mostly memory and a little stubbornness.", "next": "intro_4b" },
+    "intro_why":   { "speaker": "elder", "text": "You are the last of the Night Foxes. Only one born under the moon can carry its light without burning. I am sorry it is you.", "next": "intro_4b" },
+    "intro_where": { "speaker": "elder", "text": "One lies in the Bone Ruins to the north-east, one in the Rotting Grove to the north-west, one sank into the Ember Marsh to the south-west.", "next": "intro_4b" },
+    "intro_4b": { "speaker": "elder", "text": "Each shard is guarded by something the darkness grew around it. Bring them to me, and the seal on Ashborn's crater will answer.",
+      "choices": [
+        { "text": "Tell me more.",             "next": "intro_more" },
+        { "text": "I'll bring back the moon.", "next": "intro_end" }
+      ] },
+    "intro_more": { "speaker": "elder", "text": "Touch my shrine whenever you pass: it will mend you and remember you if you fall. Barrow the merchant still wanders nearby, if you have essence to trade.", "next": "intro_end" },
+    "intro_end":  { "speaker": "elder", "text": "Go, Noctis. The wood is listening.", "do": [ "set:met_elder", "quest:MoonShards", "give:potion:1" ] },
+
+    "elder_hub": { "speaker": "elder", "text": "The moon waits, little one.",
+      "choices": [
+        { "text": "Any work for me?",           "next": "elder_work",  "if": "!quest:CullGloomkin:active" },
+        { "text": "Tell me about the shards.",  "next": "elder_shards" },
+        { "text": "Tell me about Ashborn.",     "next": "elder_ashborn" },
+        { "text": "Farewell.",                  "next": "" }
+      ] },
+    "elder_shards": { "speaker": "elder", "text": "You carry {shards} of three. The Bone Ruins lie north-east, the Rotting Grove north-west, the Ember Marsh south-west.", "next": "elder_hub" },
+    "elder_ashborn": { "speaker": "elder", "text": "He was once a hearth spirit, warming the dens in winter. Hunger changed him. Fire that is never fed becomes fire that feeds on everything.", "next": "elder_hub" },
+    "elder_work": { "speaker": "elder", "text": "Two things trouble me. The gloomkin pick the ruins clean of bones, and the rotcaps spread their spores toward the shrine.",
+      "choices": [
+        { "text": "I'll cull the gloomkin.",    "next": "work_cull" },
+        { "text": "I'll silence the spores.",   "next": "work_spores" },
+        { "text": "Both. Leave it to me.",      "next": "work_both" }
+      ] },
+    "work_cull":   { "speaker": "elder", "text": "Ten of them should teach the rest some manners.", "do": [ "quest:CullGloomkin" ] },
+    "work_spores": { "speaker": "elder", "text": "Six rotcaps. Mind the green clouds.", "do": [ "quest:SilenceSpores" ] },
+    "work_both":   { "speaker": "elder", "text": "Ha. The moon chose well.", "do": [ "quest:CullGloomkin", "quest:SilenceSpores" ] },
+
+    "cull_done":   { "speaker": "elder", "text": "The ruins are quieter. Take this: a little of the moon's memory, to grow into.", "do": [ "complete:CullGloomkin", "skillpoint", "essence:60" ], "next": "elder_hub" },
+    "spores_done": { "speaker": "elder", "text": "The air tastes clean again. These were brewed when the shrine still had a garden.", "do": [ "complete:SilenceSpores", "give:potion:2", "essence:40" ], "next": "elder_hub" },
+
+    "shard_react": { "speaker": "elder", "text": "I can feel it on you... the {lastshard}. The moon is {shards} parts whole.", "do": [ "clear:shard_new" ],
+      "choices": [
+        { "text": "What did that thing guard?", "next": "shard_lore" },
+        { "text": "I'll find the rest.",       "next": "" }
+      ] },
+    "shard_lore": { "speaker": "elder", "text": "Darkness pools where light is lost. It grows a keeper out of whatever lies nearby: old bones, rot, embers. Each one you fell gives a little light back to the wood.", "next": "" },
+
+    "seal_1": { "speaker": "elder", "text": "Three shards. I never thought I would see them together again.", "next": "seal_2" },
+    "seal_2": { "speaker": "hero",  "text": "The seal on the crater... I can hear it cracking.", "next": "seal_3" },
+    "seal_3": { "speaker": "elder", "text": "Then it is time. Ashborn waits in the Cinder Crater to the south-east. Rest here first. Whatever happens, little one, you were never alone in the dark.", "do": [ "set:seal_open", "heal" ] },
+
+    "ashborn_1": { "speaker": "ashborn", "text": "A fox. They send me a FOX, wrapped in borrowed moonlight.", "next": "ashborn_2" },
+    "ashborn_2": { "speaker": "hero",    "text": "Give the wood back its night, Ashborn.",
+      "choices": [
+        { "text": "Why did you break the moon?", "next": "ashborn_why" },
+        { "text": "Enough talk.",                "next": "ashborn_fight" }
+      ] },
+    "ashborn_why":   { "speaker": "ashborn", "text": "For a thousand winters its cold light kept me chained in mud. Now nothing will ever be cold again.", "next": "ashborn_fight" },
+    "ashborn_fight": { "speaker": "ashborn", "text": "Come then. Burn with me!", "do": [ "set:arena_taunt" ] },
+
+    "ending_1": { "speaker": "elder", "text": "You did it. Listen... the wood is breathing.", "next": "ending_2" },
+    "ending_2": { "speaker": "elder", "text": "The shards are restless in your paws. The moon can be made whole again, but someone must keep it. I am too faded to hold it.",
+      "choices": [
+        { "text": "Return the shards to the sky.",     "next": "ending_sky" },
+        { "text": "I will keep the moon myself.",      "next": "ending_keeper" }
+      ] },
+    "ending_sky":    { "speaker": "narrator", "text": "Noctis lifted the shards, and they rose like sparks in reverse. That night the moon was whole, and the Noctis Wood slept without fear.", "do": [ "set:ending_sky", "credits" ] },
+    "ending_keeper": { "speaker": "narrator", "text": "Noctis took the shrine's oath. The moon was whole again, and every night after, a fox with silver eyes watched over the wood from the old stones.", "do": [ "set:ending_keeper", "credits" ] },
+
+    "merchant_intro": { "speaker": "merchant", "text": "Oho! A customer! Barrow's the name, wandering trade's the game. Nobody's bought so much as a button since the sky caught fire.", "next": "merchant_intro2" },
+    "merchant_intro2": { "speaker": "merchant", "text": "Bring me essence, the shimmer those creatures leave behind, and I'll trade you something useful. Fair prices! Mostly fair. Fair-ish.", "do": [ "set:met_merchant" ], "next": "merchant_hub" },
+    "merchant_hub": { "speaker": "merchant", "text": "What'll it be, friend?",
+      "choices": [
+        { "text": "Show me your wares.", "next": "", "do": [ "shop" ] },
+        { "text": "Heard any rumours?",  "next": "merchant_rumour" },
+        { "text": "Just passing by.",    "next": "" }
+      ] },
+    "merchant_rumour": { "speaker": "merchant", "text": "The burning skulls in the marsh don't like being flanked. Hit them while they're winding up, that's my advice. Also never eat a purple mushroom. Learned that one the hard way.", "next": "merchant_hub" }
+  }
+}

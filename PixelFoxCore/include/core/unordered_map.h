@@ -12,6 +12,8 @@
 
 #pragma once
 
+#include <utility>
+
 #include "PixelFoxCoreAPI.h"
 
 #include <cstddef>
@@ -49,6 +51,13 @@ namespace fox
                 noexcept(std::is_nothrow_move_constructible_v<Key>&& 
                          std::is_nothrow_move_constructible_v<T>)
                 : key(std::move(k)), value(std::move(v)), next(nullptr)
+            {
+            }
+
+            // construct value in place
+            template<class K, class... Args>
+            node(_In_ std::piecewise_construct_t, _In_ K&& k, _In_ Args&&... args)
+                : key(std::forward<K>(k)), value(std::forward<Args>(args)...), next(nullptr)
             {
             }
         };
@@ -335,9 +344,7 @@ namespace fox
                 }
             }
 
-            node* n = static_cast<node*>(::operator new(sizeof(node)));
-            ::new (&n->key) Key(key);
-            ::new (&n->value) T(std::forward<Args>(args)...);
+            node* n = new node(std::piecewise_construct, key, std::forward<Args>(args)...);
             
             n->next = m_buckets[idx];
             m_buckets[idx] = n;
@@ -359,9 +366,7 @@ namespace fox
                 }
             }
             
-            node* n = static_cast<node*>(::operator new(sizeof(node)));
-            ::new (&n->key) Key(std::move(key));
-            ::new (&n->value) T(std::forward<Args>(args)...);
+            node* n = new node(std::piecewise_construct, std::move(key), std::forward<Args>(args)...);
             
             n->next = m_buckets[idx];
             m_buckets[idx] = n;
@@ -372,6 +377,7 @@ namespace fox
 
         bool erase(_In_ const Key& key) noexcept
         {
+            if (m_bucket_count == 0) return false;
             const size_type idx = index_of(key);
             node** link = &m_buckets[idx];
             
@@ -393,6 +399,7 @@ namespace fox
 
         _Ret_maybenull_ T* find(_In_ const Key& key) noexcept
         {
+            if (m_bucket_count == 0) return nullptr;
             const size_type idx = index_of(key);
             
              for (node* e = m_buckets[idx]; e; e = e->next)
@@ -408,6 +415,7 @@ namespace fox
 
         _Ret_maybenull_ const T* find(_In_ const Key& key) const noexcept
         {
+            if (m_bucket_count == 0) return nullptr;
             const size_type idx = index_of(key);
             
             for (const node* e = m_buckets[idx]; e; e = e->next)

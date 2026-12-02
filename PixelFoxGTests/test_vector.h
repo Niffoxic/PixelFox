@@ -470,7 +470,7 @@ namespace
     TEST(Vector_Invalidation, PushBackMayInvalidateOnRealloc) {
         FOX_VECTOR<int> v; v.reserve(2);
         v.push_back(1); v.push_back(2);
-        auto p0 = &v[0];
+        [[maybe_unused]] auto p0 = &v[0];
         v.push_back(3); // reallocation likely
         // p0 may be invalid; we can only assert that data is contiguous now
         ExpectContiguous(v);

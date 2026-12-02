@@ -440,6 +440,12 @@ bool pe::logger::logv(lec::LogLevel level, lec::LogCategory category, std::strin
 		OutputDebugStringA(line.c_str());
 	}
 
+#else
+	// release logs to debugger
+	(void)category; (void)isSuccess; (void)loc;
+	if (static_cast<int>(level) < static_cast<int>(lec::LogLevel::Warn)) return false;
+	const std::string line = std::format("[VulpesNoctis][{}] {}\n", level_name(level), message);
+	OutputDebugStringA(line.c_str());
 #endif
 	return true;
 }

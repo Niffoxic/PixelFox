@@ -1,71 +1,126 @@
-# PixelFox
+# Vulpes Noctis
 
-A pixel-based survival game written entirely from scratch in C++20. Although a graphics API is used to present the image to the GPU, the image itself is the product of a CPU rasterizer - no graphics API is used for the actual rendering.
+*A tale of the fox of the night.* A dark-fantasy top-down action adventure, running on
+**PixelFox**, a game engine written from scratch in C++20 where **every pixel is drawn on the
+CPU**. The GPU is only used to put the finished frame on screen.
 
-**No engines, no frameworks** - every system is handcrafted from the ground up.
+![Title](docs/title.png)
 
-works like:   
-only render onto a texture on the CPU, then upload that texture to the GPU and display it on a fullscreen quad.
+| | |
+|---|---|
+| ![Dialogue](docs/dialogue.png) | ![Gameplay](docs/gameplay.png) |
+| ![Skill tree](docs/skills.png) | ![Boss](docs/boss.png) |
 
-## Output
-![Game Output](docs/final-output-main-menu.gif)
+## The game
 
-![Game Output](docs/final-gameplay.gif)
+Ashborn, a spirit of cinder, has broken free of his chains and shattered the Moon Stone. Its three
+shards fell into the Noctis Wood, and without their light the forest is rotting. You are Noctis,
+the last of the Night Foxes.
 
-## Overview
+- **Three zones, three guardians.** The Bone Ruins, the Rotting Grove and the Ember Marsh each hide
+  a Moon Shard guarded by an elite. Recover all three to break the seal on the Cinder Crater.
+- **A boss with two phases.** Ashborn slams the ground, then answers with rings of fire at half health.
+- **Fast combat.** A three-hit sword combo with a buffered input, a dash with invulnerability frames
+  and dash-cancelling, mouse- or stick-aimed bolts, hit-stop, screen shake, knockback and damage numbers.
+- **A 15-node skill tree** in three branches (Blade, Arcane, Agility): crescent waves, whirlwinds,
+  piercing and triple bolts, a starfall ring, dash blades, exploding afterimages and more.
+- **Branching dialogue** with portraits, quests (main story and side quests), a merchant, potions,
+  and two endings.
+- **Shrine checkpoints** and a versioned save file that is written atomically.
+- Keyboard + mouse or XInput gamepad (bindings editable in `controls.ini`), settings for display, effects and volume.
 
-**PixelFox** is a 2D pixel-based survival title built with a library-based engine, PixelFoxEngine, which is also coded from scratch. The project itself emphasizes low-level systems programming, algorithmic efficiency, and threaded CPU rendering - showcasing that complex gameplay and smooth performance can be achieved without traditional graphics APIs or engines.
+### Controls
 
-The player must survive against endless waves of enemies under increasing difficulty. Movement, dashing, and combat mechanics are built around inertia, positioning, and reaction - all computed through a custom-built physics and rendering pipeline.
+| Action | Keyboard / mouse | Gamepad |
+|---|---|---|
+| Move | WASD / arrows | Left stick / d-pad |
+| Attack (aim with the mouse) | Left mouse / J | X |
+| Cast | Right mouse / K | RT |
+| Dash | Space / Shift | A |
+| Potion | Q | LB |
+| Interact | E | Y |
+| Skill tree | Tab / I | Back |
+| Pause | Esc | Start |
+| Profiler, fullscreen, screenshot | F3, F11 (or Alt+Enter), F12 | |
 
-## Core Concepts
+## The engine
 
-- **CPU-Based Renderer**  
-  Multi-threaded 2D rasterizer that renders every pixel manually on the CPU.  
-  Uses a **dual-thread model** (logic + render) with **8 worker threads** for parallel texture rasterization.
+```
+ Game thread (60 Hz fixed ticks)            Render thread                     Worker threads (1 per core)
+ ┌─────────────────────────────┐  draw list ┌───────────────────────────┐    ┌─────────────────────────┐
+ │ input → flecs systems →     │ ─────────▶ │ bin → geometry → shadows  │ ─▶ │ 64x40 screen tiles,     │
+ │ build draw list (sprites,   │  (double   │ → lighting → bloom →      │    │ disjoint memory, no     │
+ │ lights, UI, post settings)  │  buffered) │ tonemap → UI → present    │    │ locks inside a frame    │
+ └─────────────────────────────┘            └───────────────────────────┘    └─────────────────────────┘
+```
 
-- **Physics System**  
-  Lightweight AABB-based 2D physics and collision resolution.  
-  Features penetration correction, rigidbody2D, and object tagging for selective collision handling.
+- **Tile-based software renderer** (`PixelFoxEngine/include/pixel_engine/gfx`). Sprites are binned
+  into 64x40 screen tiles and each tile is drawn by one job, so the thread count never changes a
+  single pixel (a test checks that one thread and sixteen threads produce identical images).
+- **Lighting on the CPU**: normal-mapped point lights, soft 2D shadows from a polar shadow map per
+  light, emissive sprites, bloom at quarter resolution, ACES tonemapping, colour grading, vignette,
+  an ordered 4x4 dither, and an optional CRT filter.
+- **AVX2** span blending and tonemapping, chosen at runtime with a scalar fallback.
+- **Job system** with an atomic work counter and short spinning between dispatches, one thread per
+  physical core (SMT siblings made the slowest frames worse).
+- **Game logic on flecs** (ECS): movement and collision, a BFS flow field for enemy pathing,
+  AI state machines, hitboxes, projectiles, loot and animation are all systems.
+- **Own audio mixer**: every voice is mixed in software (volume, pan, pitch resampling, loop
+  points, fades, buses, soft clipping) into one XAudio2 stream; WAV and OGG (stb_vorbis).
+- **Crash reporter**: a symbolised stack trace and a minidump are written on any crash, plus a
+  session log for bug reports.
 
-- **Event System**  
-  Custom **event queue** allowing objects to post and listen for gameplay events such as buffs, damage, and cooldown triggers.
+### Performance
 
-- **AI & Enemies**  
-  Reactive AI with melee and ranged enemy types that dynamically chase or attack the player.  
-  Supports distance-based aggression scaling and line-of-sight targeting.
+Renderer benchmark (`PixelFoxSandbox.exe --bench`) on a Ryzen 9 9950X: 640x360, 1,731 sprites,
+49 lights, soft shadows, bloom, grading and dither.
 
-- **Tile-Based Map**  
-  The world is structured on a 32*32 pixel tile grid. (means 1 Unit = 32px, or 1 scale of 1x1 means 32pxx32px) 
-  Each tile defines terrain properties (e.g., static, dynamic, trigger or just pixels), simplifying spatial queries and collision lookups.
+| Configuration | Frame time | FPS |
+|---|---|---|
+| 1 thread, scalar | 15.2 ms | 66 |
+| 1 thread, AVX2 | 12.4 ms | 81 |
+| 8 threads, AVX2 | 2.5 ms | 401 |
+| 1 thread per core (16), AVX2 | **1.5 ms** | **650** |
+| same, lighting off | 0.4 ms | 2,473 |
 
----
+The game itself renders at 480x270 and is shown at an exact 2x, 3x or 4x.
 
-## Architecture
+## Building
 
-| Module | Description |
-|:--|:--|
-| **PixelFoxEngine** | Core engine handling rendering, physics, collision, input, and timing exposes RenderAPI for higher level (i.e for pixel-game) |
-| **PixelFoxCore** | Custom data containers - a very light replica of std::vector, unordered_map and list |
-| **PixelFoxMath** | Provides Vector2D, Matrix2D (Affine Matrix) with fixed type delc, and some mathematical utilities |
-| **PixelFoxGame** | Main gameplay layer integrating all subsystems 
+Requirements: Windows 10/11, Visual Studio 2022, CMake 3.25+, [vcpkg](https://vcpkg.io) with
+`VCPKG_ROOT` set. Dependencies (flecs, GoogleTest, nlohmann-json, stb) are installed by vcpkg.
 
-### Thread Model
+```
+cmake --preset default
+cmake --build --preset release
+ctest --preset release
+```
 
-- **Main Thread:** Handles logic, input, physics, and AI updates.  
-- **Render Thread:** Dedicated to pixel rasterization and frame compositing.  
-- **Worker Threads (up to 8):** Assist the renderer with large texture regions and parallel drawing tasks.
+The game is `build/default/VulpesNoctis/Release/VulpesNoctis.exe`. Saves, settings, logs and
+screenshots go to `%LOCALAPPDATA%\VulpesNoctis`. Start with `--dev` for debug keys.
 
+## Project layout
 
-## Build Instructions
+| Folder | What |
+|---|---|
+| `PixelFoxEngine` | Engine: app loop, renderer, presenter, jobs, input, window, audio, crash handler |
+| `PixelFoxCore`, `PixelFoxMath` | Header-only containers and maths |
+| `VulpesNoctis` | The game: ECS components and systems, world generation, dialogue, UI, saves |
+| `VulpesNoctis/assets` | Art, audio and data (`data/dialogue.json`, `data/tiles.json`) |
+| `PixelFoxSandbox` | Renderer sandbox and benchmark |
+| `PixelFoxGTests` | Tests: containers, maths, renderer, jobs, input, audio, gameplay, saves, a soak test |
+| `tools` | Asset import scripts |
 
-### Requirements
-- Visual Studio 2022 (C++20)
-- Windows 10 or 11
-- DirectX 11 SDK
+## Credits
 
-### Steps
-1. Clone the repository.  
-2. Build it with **Visual Studio** in **Release mode** (Debug will be very slow because of the terminal-based logger).
+- Code: Niffoxic (Harsh Dubey).
+- Characters, monsters, portraits, tiles and icons: [Ninja Adventure Asset Pack](https://pixel-boy.itch.io/ninja-adventure-asset-pack)
+  by Pixel-boy and AAA, CC0 1.0 (see `VulpesNoctis/assets/art/CREDITS.txt`).
+- Sound effects and music were generated locally (a retro synthesiser and ACE-Step 1.5, MIT); each
+  file keeps a sidecar with its settings (`VulpesNoctis/assets/audio`).
+- Libraries: [flecs](https://github.com/SanderMertens/flecs) (MIT), [GoogleTest](https://github.com/google/googletest) (BSD-3),
+  [nlohmann/json](https://github.com/nlohmann/json) (MIT), [stb_vorbis](https://github.com/nothings/stb) (public domain / MIT).
 
-> "No frameworks. No shortcuts. Just pixels and pure C++."
+The code is released under the MIT licence (`LICENSE.txt`).
+
+Windows builds are signed for free through SignPath: see the [code signing policy](CODE_SIGNING_POLICY.md).

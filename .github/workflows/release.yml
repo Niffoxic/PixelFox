@@ -1,0 +1,85 @@
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-2025
+    env:
+      VCPKG_ROOT: C:\vcpkg
+      SIGNPATH_ON: ${{ secrets.SIGNPATH_API_TOKEN != '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # cache built packages
+      - uses: actions/cache@v4
+        with:
+          path: ~/AppData/Local/vcpkg/archives
+          key: vcpkg-${{ hashFiles('vcpkg.json') }}
+
+      - name: configure
+        run: cmake --preset default
+
+      - name: build
+        run: cmake --build --preset release
+
+      - name: test
+        run: ctest --preset release
+
+      # stage the player folder
+      - name: package
+        shell: pwsh
+        run: |
+          $out = "stage/VulpesNoctis"
+          New-Item -ItemType Directory -Force $out | Out-Null
+          Copy-Item build/default/VulpesNoctis/Release/VulpesNoctis.exe $out
+          Copy-Item -Recurse build/default/VulpesNoctis/Release/assets $out
+          Copy-Item LICENSE.txt, VulpesNoctis/package/README.txt, VulpesNoctis/package/.itch.toml $out
+
+      - name: upload unsigned
+        id: unsigned
+        uses: actions/upload-artifact@v4
+        with:
+          name: VulpesNoctis-unsigned
+          path: stage
+          include-hidden-files: true
+
+      # signpath signs the exe
+      - name: sign
+        if: env.SIGNPATH_ON == 'true'
+        uses: signpath/github-action-submit-signing-request@v1
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: vulpes-noctis
+          signing-policy-slug: ${{ startsWith(github.ref, 'refs/tags/') && 'release-signing' || 'test-signing' }}
+          artifact-configuration-slug: initial
+          github-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: signed
+
+      # zip whichever build exists
+      - name: zip
+        shell: pwsh
+        run: |
+          $src = if (Test-Path signed/VulpesNoctis) { "signed/VulpesNoctis" } else { "stage/VulpesNoctis" }
+          $ver = if ("${{ github.ref_type }}" -eq "tag") { "${{ github.ref_name }}".TrimStart("v") } else { "dev" }
+          Compress-Archive -Path $src -DestinationPath "VulpesNoctis-$ver-windows.zip" -Force
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VulpesNoctis-windows
+          path: VulpesNoctis-*-windows.zip
+
+      # attach to github release
+      - name: release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: VulpesNoctis-*-windows.zip

@@ -1,0 +1,25 @@
+{
+  "version": 6,
+  "configurePresets": [
+    {
+      "name": "windows-base",
+      "hidden": true,
+      "generator": "Visual Studio 17 2022",
+      "architecture": "x64",
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "toolchainFile": "$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake",
+      "cacheVariables": {
+        "VCPKG_TARGET_TRIPLET": "x64-windows-static-md"
+      }
+    },
+    { "name": "default", "inherits": "windows-base", "displayName": "Visual Studio 2022 x64" }
+  ],
+  "buildPresets": [
+    { "name": "debug",   "configurePreset": "default", "configuration": "Debug" },
+    { "name": "release", "configurePreset": "default", "configuration": "Release" },
+    { "name": "profile", "configurePreset": "default", "configuration": "RelWithDebInfo" }
+  ],
+  "testPresets": [
+    { "name": "release", "configurePreset": "default", "configuration": "Release", "output": { "outputOnFailure": true } }
+  ]
+}

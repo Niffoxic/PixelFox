@@ -1,0 +1,16 @@
+{
+  "frame_w": 16,
+  "frame_h": 16,
+  "pivot": {
+    "x": 8,
+    "y": 15
+  },
+  "animations": {
+    "death_right": {
+      "col": 0,
+      "row": 0,
+      "count": 1,
+      "vertical": false
+    }
+  }
+}

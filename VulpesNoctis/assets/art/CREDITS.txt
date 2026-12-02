@@ -1,0 +1,4 @@
+Character, monster, boss, portrait and tile art:
+  Ninja Adventure Asset Pack by Pixel-boy and AAA
+  https://pixel-boy.itch.io/ninja-adventure-asset-pack
+  Released under CC0 1.0 (see LICENSE-NinjaAdventure.txt)

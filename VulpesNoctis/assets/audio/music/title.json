@@ -1,0 +1,52 @@
+{
+ "type": "music",
+ "prompt": "haunting dark fantasy chiptune title theme, slow and beautiful, lonely melody over soft pads, a fox wandering under the moon, 8-bit",
+ "prompt_sent": "chiptune, 8-bit, retro video game music, NES-style square and triangle waves, noise drums, instrumental, steady tempo, haunting dark fantasy chiptune title theme, slow and beautiful, lonely melody over soft pads, a fox wandering under the moon, 8-bit",
+ "negative": "",
+ "loop": {
+  "loop_start": 0,
+  "loop_length": 1176000,
+  "rate": 44100,
+  "bars": 8,
+  "bpm": 72,
+  "beats_per_bar": 4,
+  "seconds": 26.667,
+  "crossfade_s": 0.35,
+  "taken_from_s": 3.333
+ },
+ "seam_jump": 0.0,
+ "model": "ace_step_1.5_turbo_aio",
+ "model_name": "ACE-Step 1.5 turbo (all in one)",
+ "licence": "ACE-Step 1.5: MIT (model card), repack Apache-2.0; commercial output allowed",
+ "commercial_ok": true,
+ "weights_sha256": "67b0f43aa5c51c840bd0228e6a935d8ff416ec87e5df2fc0637da17a561252bc",
+ "tags": [
+  "pixelfox",
+  "music"
+ ],
+ "project": "pixelfox",
+ "name": "vn_music_title",
+ "seed": 7103,
+ "settings": {
+  "model": "ace-step-1.5-turbo",
+  "steps": 8,
+  "cfg": 1.0,
+  "shift": 3.0,
+  "bpm": 72,
+  "seconds": 34.33,
+  "keyscale": "A minor",
+  "tags": "chiptune, 8-bit, retro video game music, NES-style square and triangle waves, noise drums, instrumental, steady tempo, haunting dark fantasy chiptune title theme, slow and beautiful, lonely melody over soft pads, a fox wandering under the moon, 8-bit"
+ },
+ "flags": [],
+ "renders": [
+  "vn_music_title_7103_render.flac"
+ ],
+ "timings": {
+  "comfy_s": 5.5,
+  "total_s": 6.08
+ },
+ "job": 798,
+ "generator": "pixel-music",
+ "file": "vn_music_title_7103.ogg",
+ "sha256": "c9e990739ac483b05b08bbbd7f296aa2f756a2fd752763673ee7f860155dfc31"
+}

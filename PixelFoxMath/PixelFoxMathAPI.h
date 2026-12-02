@@ -1,6 +1,8 @@
 #pragma once
 
-#if defined(_WIN32) || defined(_WIN64)
+#if defined(PIXELFOX_STATIC)
+	#define PFM_API
+#elif defined(_WIN32) || defined(_WIN64)
 	#if defined(PIXELFOXMATH_EXPORTS)
 		#define PFM_API __declspec(dllexport)
 	#else

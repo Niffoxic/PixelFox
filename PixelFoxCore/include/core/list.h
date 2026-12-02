@@ -74,7 +74,7 @@ namespace fox
 				}
 				else 
 				{
-					if (tail && tail->next) tail->next = n;
+					tail->next = n;
 					tail = n;
 				}
 				++m_nSize;
@@ -104,7 +104,7 @@ namespace fox
 				}
 				else
 				{
-					if (tail && tail->next) tail->next = new_node;
+					tail->next = new_node;
 					tail = new_node;
 				}
 				++m_nSize;

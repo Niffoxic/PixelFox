@@ -1,0 +1,121 @@
+{
+  "_comment": "Cells cut from the Ninja Adventure tilesets (CC0). Tiles are 16x16 in TileId order; props are [sheet, x, y, w, h].",
+  "tiles": [
+    {
+      "id": "grass0",
+      "sheet": "floor",
+      "x": 176,
+      "y": 192
+    },
+    {
+      "id": "grass1",
+      "sheet": "floor",
+      "x": 192,
+      "y": 192
+    },
+    {
+      "id": "grass2",
+      "sheet": "floor",
+      "x": 208,
+      "y": 192
+    },
+    {
+      "id": "dirt",
+      "sheet": "floor",
+      "x": 192,
+      "y": 128
+    },
+    {
+      "id": "stone0",
+      "sheet": "floor",
+      "x": 192,
+      "y": 240
+    },
+    {
+      "id": "stone1",
+      "sheet": "floor",
+      "x": 192,
+      "y": 288
+    },
+    {
+      "id": "walltop",
+      "sheet": "relief",
+      "x": 96,
+      "y": 16
+    },
+    {
+      "id": "wallface",
+      "sheet": "relief",
+      "x": 80,
+      "y": 16
+    },
+    {
+      "id": "water",
+      "sheet": "water",
+      "x": 16,
+      "y": 112
+    },
+    {
+      "id": "corrupt",
+      "sheet": "water",
+      "x": 208,
+      "y": 176
+    },
+    {
+      "id": "grassdirt",
+      "sheet": "floor",
+      "x": 192,
+      "y": 112
+    },
+    {
+      "id": "bridge",
+      "sheet": "water",
+      "x": 16,
+      "y": 208
+    }
+  ],
+  "trees": [
+    [
+      "nature",
+      0,
+      0,
+      32,
+      32
+    ],
+    [
+      "nature",
+      32,
+      0,
+      32,
+      32
+    ],
+    [
+      "nature",
+      48,
+      288,
+      48,
+      48
+    ]
+  ],
+  "rocks": [
+    [
+      "nature",
+      288,
+      144,
+      16,
+      16
+    ],
+    [
+      "nature",
+      256,
+      128,
+      32,
+      32
+    ]
+  ],
+  "tint": [
+    0.7,
+    0.8,
+    0.92
+  ]
+}

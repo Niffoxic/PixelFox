@@ -1,0 +1,39 @@
+{
+  "frame_w": 50,
+  "frame_h": 50,
+  "pivot": {
+    "x": 25.0,
+    "y": 48
+  },
+  "animations": {
+    "idle_down": {
+      "col": 0,
+      "row": 0,
+      "count": 5,
+      "vertical": false,
+      "fps": 8
+    },
+    "idle_up": {
+      "col": 0,
+      "row": 0,
+      "count": 5,
+      "vertical": false,
+      "fps": 8
+    },
+    "idle_left": {
+      "col": 0,
+      "row": 0,
+      "count": 5,
+      "vertical": false,
+      "fps": 8
+    },
+    "idle_right": {
+      "col": 0,
+      "row": 0,
+      "count": 5,
+      "vertical": false,
+      "fps": 8
+    }
+  },
+  "source": "Ninja Adventure (CC0)"
+}

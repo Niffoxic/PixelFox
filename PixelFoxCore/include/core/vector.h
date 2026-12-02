@@ -12,6 +12,8 @@
 
 #pragma once
 
+#include <vector>
+
 #include "PixelFoxCoreAPI.h"
 
 #include <cstddef>
@@ -272,32 +274,39 @@ namespace fox
         }
 
         //~ modifiers
+        // keeps existing elements
         void resize(_In_ const size_type n)
         {
-            destroy(m_nSize);
-            deallocate(m_nCapacity);
-            if (!n) return;
-            allocate(n);
-            construct(n);
-        }
-
-        void resize(_In_ const size_type n, _In_ const value_type val)
-        {
-            reserve(n);
-            for (size_t i = 0; i < n; i++)
+            if (n < m_nSize)
             {
-                alloc_traits::construct(m_allocator, m_data + i, val);
+                for (size_type i = n; i < m_nSize; ++i) alloc_traits::destroy(m_allocator, m_data + i);
+                m_nSize = n;
+                return;
             }
+            if (n > m_nCapacity) reallocate(n);
+            for (size_type i = m_nSize; i < n; ++i) alloc_traits::construct(m_allocator, m_data + i);
             m_nSize = n;
         }
 
+        void resize(_In_ const size_type n, _In_ const value_type& val)
+        {
+            if (n < m_nSize)
+            {
+                for (size_type i = n; i < m_nSize; ++i) alloc_traits::destroy(m_allocator, m_data + i);
+                m_nSize = n;
+                return;
+            }
+            const value_type copy(val); // val may alias storage
+            if (n > m_nCapacity) reallocate(n);
+            for (size_type i = m_nSize; i < n; ++i) alloc_traits::construct(m_allocator, m_data + i, copy);
+            m_nSize = n;
+        }
+
+        // grows capacity only
         void reserve(_In_ const size_type n)
         {
             if (n <= m_nCapacity) return;
-            destroy(m_nSize);
-            deallocate(m_nCapacity);
-            allocate(n);
-            m_nSize = 0;
+            reallocate(n);
         }
 
         //~ assign count
@@ -336,8 +345,8 @@ namespace fox
             ++m_nSize;
         }
 
-        _NODISCARD _Check_return_ 
-        const_reference at(_In_ const size_type index)
+        _NODISCARD _Check_return_
+        reference at(_In_ const size_type index)
         {
             if (index >= m_nSize)
                 throw std::out_of_range("fox::vector::at() index out of range");
@@ -345,7 +354,7 @@ namespace fox
         }
 
         _NODISCARD _Check_return_
-        reference at(_In_ const size_type index) const
+        const_reference at(_In_ const size_type index) const
         {
             if (index >= m_nSize)
                 throw std::out_of_range("fox::vector::at() index out of range");
@@ -355,18 +364,13 @@ namespace fox
         void shrink_to_fit()
         {
             if (m_nSize == m_nCapacity) return;
-            pointer tmp = alloc_traits::allocate(m_allocator, m_nSize);
-
-            size_type counter = 0;
-            for (auto iter = begin(); iter != end(); ++iter)
+            if (m_nSize == 0)
             {
-                alloc_traits::construct(m_allocator, tmp + counter, std::move(*iter));
-                ++counter;
+                deallocate(m_nCapacity);
+                m_nCapacity = 0;
+                return;
             }
-
-            deallocate(m_nSize);
-            m_data      = tmp;
-            m_nCapacity = m_nSize;
+            reallocate(m_nSize);
         }
 
         template<typename... Args>
@@ -499,9 +503,10 @@ namespace fox
         _NODISCARD const ReverseIterator rend()   const noexcept { return ReverseIterator(m_data); }
 
         _Check_return_
-        Iterator insert(_In_ Iterator iter, _In_ const value_type& value)
+        Iterator insert(_In_ Iterator iter, _In_ const value_type& valueRef)
         {
             size_type index = static_cast<size_type>(iter - begin());
+            const value_type value(valueRef); // value may alias storage
 
             if (m_nSize == m_nCapacity) reallocate();
 
@@ -589,7 +594,9 @@ namespace fox
 
             if constexpr (std::is_base_of_v<std::forward_iterator_tag, Cat>)
             {
-                const size_type count = static_cast<size_type>(std::distance(first, last));
+                // copy range first
+                std::vector<value_type> buffered(first, last);
+                const size_type count = static_cast<size_type>(buffered.size());
                 if (count == 0) return pos;
 
                 if (m_nSize + count > m_nCapacity)
@@ -599,9 +606,9 @@ namespace fox
 
                 if (index0 == m_nSize)
                 {
-                    for (auto it = first; it != last; ++it)
+                    for (auto& v : buffered)
                     {
-                        alloc_traits::construct(m_allocator, m_data + m_nSize, *it);
+                        alloc_traits::construct(m_allocator, m_data + m_nSize, std::move(v));
                         ++m_nSize;
                     }
                     return begin() + index0;
@@ -613,9 +620,8 @@ namespace fox
                     alloc_traits::destroy(m_allocator, m_data + i);
                 }
 
-                size_type k = 0;
-                for (auto it = first; it != last; ++it, ++k)
-                    alloc_traits::construct(m_allocator, m_data + (index0 + k), *it);
+                for (size_type k = 0; k < count; ++k)
+                    alloc_traits::construct(m_allocator, m_data + (index0 + k), std::move(buffered[k]));
 
                 m_nSize += count;
                 return begin() + index0;
@@ -638,53 +644,6 @@ namespace fox
 
                 return first_inserted;
             }
-        }
-
-        _Check_return_
-        Iterator insert(_In_ Iterator pos, _In_ Iterator start, _In_ Iterator end)
-        {
-            const size_type src_first = static_cast<size_type>(start - begin());
-            const size_type src_last = static_cast<size_type>(end - begin());
-            const size_type count = (src_last > src_first) ? (src_last - src_first) : 0;
-            if (count == 0) return pos;
-
-            pointer tmp = alloc_traits::allocate(m_allocator, count);
-            for (size_type i = 0; i < count; ++i)
-                alloc_traits::construct(m_allocator, tmp + i, m_data[src_first + i]);
-
-            size_type index0 = static_cast<size_type>(pos - begin());
-            if (m_nSize + count > m_nCapacity)
-                reallocate(m_nSize + count);
-
-            pos = begin() + index0;
-
-            if (index0 == m_nSize)
-            {
-                for (size_type i = 0; i < count; ++i)
-                {
-                    alloc_traits::construct(m_allocator, m_data + m_nSize, tmp[i]);
-                    ++m_nSize;
-                }
-            }
-            else
-            {
-                for (size_type i = m_nSize; i-- > index0; )
-                {
-                    alloc_traits::construct(m_allocator, m_data + (i + count), std::move(m_data[i]));
-                    alloc_traits::destroy(m_allocator, m_data + i);
-                }
-
-                for (size_type k = 0; k < count; ++k)
-                    alloc_traits::construct(m_allocator, m_data + (index0 + k), tmp[k]);
-
-                m_nSize += count;
-            }
-
-            for (size_type i = 0; i < count; ++i)
-                alloc_traits::destroy(m_allocator, tmp + i);
-            alloc_traits::deallocate(m_allocator, tmp, count);
-
-            return begin() + index0;
         }
 
         _Check_return_

@@ -1,0 +1,10 @@
+{
+  "name": "vulpes-noctis",
+  "version-string": "1.0.0",
+  "dependencies": [
+    "flecs",
+    "gtest",
+    "nlohmann-json",
+    "stb"
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "frame_w": 16,
+  "frame_h": 16,
+  "pivot": {
+    "x": 8.0,
+    "y": 15
+  },
+  "animations": {
+    "walk_down": {
+      "col": 0,
+      "row": 0,
+      "count": 4,
+      "vertical": true,
+      "fps": 8
+    },
+    "walk_up": {
+      "col": 1,
+      "row": 0,
+      "count": 4,
+      "vertical": true,
+      "fps": 8
+    },
+    "walk_left": {
+      "col": 2,
+      "row": 0,
+      "count": 4,
+      "vertical": true,
+      "fps": 8
+    },
+    "walk_right": {
+      "col": 3,
+      "row": 0,
+      "count": 4,
+      "vertical": true,
+      "fps": 8
+    }
+  },
+  "source": "Ninja Adventure (CC0)"
+}

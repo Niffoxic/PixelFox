@@ -1,0 +1,3 @@
+Sound effects: generated with gen-hub's retro synthesiser (original code, no model).
+Music: generated locally with ACE-Step 1.5 (MIT licence).
+Each file's .json sidecar records its seed, settings and licence.
