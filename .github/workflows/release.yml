@@ -23,14 +23,23 @@ jobs:
           path: ~/AppData/Local/vcpkg/archives
           key: vcpkg-${{ hashFiles('vcpkg.json') }}
 
+      # msvc compiler environment
+      - uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      # keep the runner vcpkg
       - name: configure
-        run: cmake --preset default
+        shell: pwsh
+        run: |
+          $env:VCPKG_ROOT = "C:\vcpkg"
+          cmake --preset ci
 
       - name: build
-        run: cmake --build --preset release
+        run: cmake --build --preset ci-release
 
       - name: test
-        run: ctest --preset release
+        run: ctest --preset ci-release
 
       # stage the player folder
       - name: package
@@ -38,8 +47,8 @@ jobs:
         run: |
           $out = "stage/VulpesNoctis"
           New-Item -ItemType Directory -Force $out | Out-Null
-          Copy-Item build/default/VulpesNoctis/Release/VulpesNoctis.exe $out
-          Copy-Item -Recurse build/default/VulpesNoctis/Release/assets $out
+          Copy-Item build/ci/VulpesNoctis/Release/VulpesNoctis.exe $out
+          Copy-Item -Recurse build/ci/VulpesNoctis/Release/assets $out
           Copy-Item LICENSE.txt, VulpesNoctis/package/README.txt, VulpesNoctis/package/.itch.toml $out
 
       - name: upload unsigned

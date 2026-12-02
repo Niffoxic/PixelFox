@@ -12,14 +12,60 @@
         "VCPKG_TARGET_TRIPLET": "x64-windows-static-md"
       }
     },
-    { "name": "default", "inherits": "windows-base", "displayName": "Visual Studio 2022 x64" }
+    {
+      "name": "default",
+      "inherits": "windows-base",
+      "displayName": "Visual Studio 2022 x64"
+    },
+    {
+      "name": "ci",
+      "inherits": "windows-base",
+      "displayName": "Ninja (any MSVC, used by CI)",
+      "generator": "Ninja Multi-Config",
+      "architecture": {
+        "value": "x64",
+        "strategy": "external"
+      }
+    }
   ],
   "buildPresets": [
-    { "name": "debug",   "configurePreset": "default", "configuration": "Debug" },
-    { "name": "release", "configurePreset": "default", "configuration": "Release" },
-    { "name": "profile", "configurePreset": "default", "configuration": "RelWithDebInfo" }
+    {
+      "name": "debug",
+      "configurePreset": "default",
+      "configuration": "Debug"
+    },
+    {
+      "name": "release",
+      "configurePreset": "default",
+      "configuration": "Release"
+    },
+    {
+      "name": "profile",
+      "configurePreset": "default",
+      "configuration": "RelWithDebInfo"
+    },
+    {
+      "name": "ci-release",
+      "configurePreset": "ci",
+      "configuration": "Release"
+    }
   ],
   "testPresets": [
-    { "name": "release", "configurePreset": "default", "configuration": "Release", "output": { "outputOnFailure": true } }
+    {
+      "name": "release",
+      "configurePreset": "default",
+      "configuration": "Release",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "ci-release",
+      "configurePreset": "ci",
+      "configuration": "Release",
+      "output": {
+        "outputOnFailure": true
+      }
+    }
   ]
 }
